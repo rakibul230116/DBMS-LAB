@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduPortal – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#080c18;--sb:#0d1224;--surf:#111827;--surf2:#1a2540;--surf3:#1e2d50;
+      --accent:#4f8ef7;--accent2:#a78bfa;--gold:#f5c842;
+      --green:#34d399;--red:#f87171;--orange:#fb923c;
+      --text:#e8eaf6;--muted:#8892a4;--border:#1e2d46}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+
+    /* SIDEBAR */
+    .sidebar{width:255px;background:var(--sb);border-right:1px solid var(--border);
+      display:flex;flex-direction:column;padding:22px 0;
+      position:fixed;top:0;left:0;bottom:0;z-index:100}
+    .sb-brand{display:flex;align-items:center;gap:11px;padding:0 22px 22px;border-bottom:1px solid var(--border)}
+    .sb-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px}
+    .sb-title{font-family:'Playfair Display',serif;font-size:19px}
+    .sb-title span{color:var(--gold)}
+
+    .nav{flex:1;padding:16px 10px}
+    .nav-sec{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
+      font-weight:600;padding:0 12px;margin:18px 0 7px}
+    .nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;
+      cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:.2s;text-decoration:none}
+    .nav-item:hover{background:var(--surf2);color:var(--text)}
+    .nav-item.active{background:linear-gradient(135deg,rgba(79,142,247,.15),rgba(167,139,250,.1));
+      color:var(--accent);border:1px solid rgba(79,142,247,.2)}
+    .nav-icon{font-size:17px;width:20px;text-align:center}
+
+    .sb-user{padding:14px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:11px}
+    .u-av{width:36px;height:36px;border-radius:9px;
+      background:linear-gradient(135deg,var(--accent2),#7c5cf6);
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+    .u-info{flex:1;min-width:0}
+    .u-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .u-role{font-size:11px;color:var(--muted)}
+    .logout{background:none;border:none;cursor:pointer;color:var(--muted);font-size:17px;transition:.2s}
+    .logout:hover{color:var(--red)}
+
+    /* MAIN */
+    .main{margin-left:255px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--sb);border-bottom:1px solid var(--border);
+      padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:50}
+    .page-title h2{font-family:'Playfair Display',serif;font-size:21px}
+    .page-title p{color:var(--muted);font-size:12px;margin-top:2px}
+    .top-actions{display:flex;align-items:center;gap:10px}
+
+    .search-box{display:flex;align-items:center;background:var(--surf);
+      border:1px solid var(--border);border-radius:9px;padding:7px 12px;gap:7px}
+    .search-box input{background:none;border:none;outline:none;color:var(--text);
+      font-family:'DM Sans',sans-serif;font-size:13px;width:180px}
+    .search-box input::placeholder{color:var(--muted)}
+
+    .btn-add{padding:9px 16px;background:linear-gradient(135deg,var(--accent),#3b7ff5);
+      border:none;border-radius:9px;color:#fff;font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+    .btn-add:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,142,247,.3)}
+
+    .content{padding:24px 28px;flex:1}
+
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .stat-card{background:var(--surf);border:1px solid var(--border);border-radius:13px;
+      padding:18px;transition:.2s;cursor:default}
+    .stat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .st-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .st-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px}
+    .st-badge{font-size:11px;padding:3px 7px;border-radius:5px;font-weight:600}
+    .up{background:rgba(52,211,153,.1);color:var(--green)}
+    .st-num{font-family:'Playfair Display',serif;font-size:30px;line-height:1}
+    .st-label{color:var(--muted);font-size:12px;margin-top:5px}
+
+    /* TABLE */
+    .table-card{background:var(--surf);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+    .th{padding:18px 22px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between}
+    .th h3{font-size:15px;font-weight:600}
+    .filters{display:flex;gap:4px;background:var(--surf2);border-radius:7px;padding:3px}
+    .ftab{padding:5px 12px;border-radius:5px;border:none;background:none;color:var(--muted);
+      font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:.2s}
+    .ftab.active{background:var(--surf3);color:var(--text)}
+
+    table{width:100%;border-collapse:collapse}
+    thead th{padding:12px 18px;text-align:left;font-size:11px;font-weight:600;
+      color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+      background:var(--surf2);border-bottom:1px solid var(--border)}
+    tbody tr{border-bottom:1px solid var(--border);transition:.15s}
+    tbody tr:last-child{border:none}
+    tbody tr:hover{background:var(--surf2)}
+    td{padding:14px 18px;font-size:14px}
+
+    .stu-cell{display:flex;align-items:center;gap:11px}
+    .av{width:36px;height:36px;border-radius:9px;
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+    .stu-name{font-weight:600;font-size:13px}
+    .stu-id{font-size:11px;color:var(--muted)}
+
+    .badge{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600}
+    .badge.active{background:rgba(52,211,153,.1);color:var(--green)}
+    .badge.inactive{background:rgba(248,113,113,.1);color:var(--red)}
+    .badge.graduated{background:rgba(245,200,66,.1);color:var(--gold)}
+
+    .grade-chip{width:34px;height:34px;border-radius:7px;background:var(--surf3);
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--gold)}
+
+    .act-btns{display:flex;gap:6px}
+    .btn-sm{padding:5px 10px;border-radius:7px;border:1px solid var(--border);
+      background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;
+      cursor:pointer;transition:.2s}
+    .btn-sm:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.05)}
+    .btn-sm.del:hover{border-color:var(--red);color:var(--red)}
+
+    .empty{text-align:center;padding:56px 20px;color:var(--muted)}
+    .empty .ico{font-size:44px;margin-bottom:14px}
+    .empty h3{font-size:17px;color:var(--text);margin-bottom:6px}
+    .empty p{font-size:13px}
+
+    /* MODAL */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+      z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+    .overlay.open{display:flex;animation:fIn .2s}
+    @keyframes fIn{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--surf);border:1px solid var(--border);border-radius:18px;
+      width:100%;max-width:520px;animation:sIn .25s ease}
+    @keyframes sIn{from{opacity:0;transform:scale(.95) translateY(18px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+    .modal-hdr{padding:22px 22px 18px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between}
+    .modal-hdr h3{font-family:'Playfair Display',serif;font-size:19px}
+    .close-btn{background:var(--surf2);border:1px solid var(--border);border-radius:7px;
+      color:var(--muted);cursor:pointer;font-size:17px;width:32px;height:32px;
+      display:flex;align-items:center;justify-content:center;transition:.2s}
+    .close-btn:hover{color:var(--red);border-color:var(--red)}
+
+    .modal-body{padding:22px}
+    .mrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .mg{margin-bottom:14px}
+    .mg label{display:block;font-size:11px;font-weight:600;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .mg input,.mg select{width:100%;padding:10px 13px;background:var(--surf2);
+      border:1.5px solid var(--border);border-radius:9px;color:var(--text);
+      font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:.2s;-webkit-appearance:none}
+    .mg input:focus,.mg select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,.1)}
+    .mg input::placeholder{color:#3d4a63}
+    .mg select option{background:var(--surf2)}
+
+    .modal-ftr{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+    .btn-cancel{padding:9px 18px;background:none;border:1px solid var(--border);border-radius:9px;
+      color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:.2s}
+    .btn-cancel:hover{border-color:var(--muted);color:var(--text)}
+    .btn-save{padding:9px 18px;background:linear-gradient(135deg,var(--accent),#3b7ff5);
+      border:none;border-radius:9px;color:#fff;font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px}
+    .btn-save:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,142,247,.3)}
+
+    /* VIEW */
+    .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .vf .vl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:3px}
+    .vf .vv{font-size:14px;font-weight:500}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:22px;right:22px;padding:13px 18px;border-radius:11px;
+      font-size:13px;font-weight:500;z-index:999;display:none;align-items:center;gap:9px}
+    .toast.show{display:flex;animation:tUp .3s ease}
+    .toast.success{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);color:var(--green)}
+    .toast.error{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:var(--red)}
+    @keyframes tUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.main{margin-left:0}.sidebar{display:none}}
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-icon">🎓</div>
+    <div class="sb-title">Edu<span>Portal</span></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Main</div>
+    <a class="nav-item active" href="#"><span class="nav-icon">📊</span> Dashboard</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🎓</span> Students</a>
+    <a class="nav-item" href="#"><span class="nav-icon">📚</span> Courses</a>
+    <a class="nav-item" href="#"><span class="nav-icon">📝</span> Exams</a>
+    <div class="nav-sec">Admin</div>
+    <a class="nav-item" href="#"><span class="nav-icon">👩‍🏫</span> Teachers</a>
+    <a class="nav-item" href="#"><span class="nav-icon">📈</span> Reports</a>
+    <a class="nav-item" href="#"><span class="nav-icon">⚙️</span> Settings</a>
+  </nav>
+  <div class="sb-user">
+    <div class="u-av" id="sbAv">A</div>
+    <div class="u-info">
+      <div class="u-name" id="sbName">Admin</div>
+      <div class="u-role" id="sbRole">Administrator</div>
+    </div>
+    <button class="logout" onclick="logout()" title="Logout">🚪</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title">
+      <h2>Student Details</h2>
+      <p id="dbTag">Connected to MongoDB</p>
+    </div>
+    <div class="top-actions">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search students…" oninput="onSearch()"/>
+      </div>
+      <button class="btn-add" onclick="openAdd()">+ Add Student</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats" id="statsGrid">
+      <div class="stat-card"><div class="st-top"><div class="st-icon" style="background:rgba(79,142,247,.1)">🎓</div></div><div class="st-num" id="sTotal">—</div><div class="st-label">Total Students</div></div>
+      <div class="stat-card"><div class="st-top"><div class="st-icon" style="background:rgba(52,211,153,.1)">✅</div></div><div class="st-num" id="sActive">—</div><div class="st-label">Active</div></div>
+      <div class="stat-card"><div class="st-top"><div class="st-icon" style="background:rgba(245,200,66,.1)">⭐</div></div><div class="st-num" id="sGpa">—</div><div class="st-label">Avg GPA</div></div>
+      <div class="stat-card"><div class="st-top"><div class="st-icon" style="background:rgba(167,139,250,.1)">📚</div></div><div class="st-num" id="sCourses">—</div><div class="st-label">Courses</div></div>
+    </div>
+
+    <div class="table-card">
+      <div class="th">
+        <h3>All Students</h3>
+        <div class="filters">
+          <button class="ftab active" onclick="setFilter('all',this)">All</button>
+          <button class="ftab" onclick="setFilter('Active',this)">Active</button>
+          <button class="ftab" onclick="setFilter('Inactive',this)">Inactive</button>
+          <button class="ftab" onclick="setFilter('Graduated',this)">Graduated</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th><th>Course</th><th>GPA</th><th>Grade</th>
+            <th>Status</th><th>Enrolled</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">
+        <div class="ico">🎓</div>
+        <h3>No Students Found</h3>
+        <p>Try a different search or add a new student.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Add Student</h3>
+      <button class="close-btn" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mrow">
+        <div class="mg"><label>Full Name *</label><input id="f_name" placeholder="Alice Rahman"/></div>
+        <div class="mg"><label>Student ID *</label><input id="f_sid" placeholder="STU006"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mg"><label>Email *</label><input type="email" id="f_email" placeholder="alice@student.edu"/></div>
+        <div class="mg"><label>Password (for new)</label><input type="password" id="f_pw" placeholder="Min. 6 chars"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mg"><label>Age</label><input type="number" id="f_age" placeholder="20" min="15" max="60"/></div>
+        <div class="mg"><label>Phone</label><input id="f_phone" placeholder="+880-1700-000000"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mg"><label>Course *</label>
+          <select id="f_course">
+            <option value="">Select course</option>
+            <option>Computer Science</option><option>Business Administration</option>
+            <option>Electrical Engineering</option><option>Civil Engineering</option>
+            <option>Mathematics</option><option>Physics</option>
+            <option>English Literature</option><option>Accounting</option>
+          </select>
+        </div>
+        <div class="mg"><label>Address</label><input id="f_addr" placeholder="City"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mg"><label>GPA</label><input type="number" id="f_gpa" placeholder="3.50" min="0" max="4" step="0.01"/></div>
+        <div class="mg"><label>Grade</label>
+          <select id="f_grade">
+            <option value="N/A">N/A</option>
+            <option>A+</option><option>A</option><option>A-</option>
+            <option>B+</option><option>B</option><option>B-</option>
+            <option>C+</option><option>C</option><option>C-</option>
+            <option>D</option><option>F</option>
+          </select>
+        </div>
+      </div>
+      <div class="mg"><label>Status</label>
+        <select id="f_status">
+          <option>Active</option><option>Inactive</option>
+          <option>Graduated</option><option>Suspended</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-cancel" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn-save" id="saveBtn" onclick="saveStudent()">
+        <span id="saveTxt">Save</span><div class="spinner" id="saveSpin" style="display:none"></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>Student Profile</h3>
+      <button class="close-btn" onclick="closeModal('viewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;margin-bottom:22px">
+        <div class="av" id="vAv" style="width:60px;height:60px;border-radius:14px;font-size:22px;margin:0 auto 10px"></div>
+        <div style="font-size:19px;font-weight:700" id="vName"></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:3px" id="vSub"></div>
+        <div id="vBio" style="color:var(--muted);font-size:13px;margin-top:8px;font-style:italic"></div>
+      </div>
+      <div class="vgrid" id="vGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+  // ── SESSION ─────────────────────────────────────────────────────────────────
+  const session = getSession();
+  if (!session || localStorage.getItem('edu_role') !== 'admin') {
+    window.location.href = 'login.html';
+  }
+  document.getElementById('sbName').textContent = (session.firstName || '') + ' ' + (session.lastName || '');
+  document.getElementById('sbRole').textContent = session.role || 'Administrator';
+  const sbAv = document.getElementById('sbAv');
+  sbAv.textContent = initials((session.firstName || 'A') + ' ' + (session.lastName || ''));
+  sbAv.style.background = avatarColor(session.firstName || 'A');
+
+  // ── STATE ────────────────────────────────────────────────────────────────────
+  let filter = 'all', searchQ = '', editingId = null;
+  let searchTimer;
+
+  // ── INIT ─────────────────────────────────────────────────────────────────────
+  async function init() {
+    await Promise.all([loadStats(), loadStudents()]);
+  }
+
+  async function loadStats() {
+    try {
+      const s = await apiFetch('/students/stats');
+      document.getElementById('sTotal').textContent   = s.total;
+      document.getElementById('sActive').textContent  = s.active;
+      document.getElementById('sGpa').textContent     = s.avgGpa;
+      document.getElementById('sCourses').textContent = s.courseCount;
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadStudents() {
+    try {
+      const params = new URLSearchParams({ status: filter, search: searchQ, limit: 50 });
+      const data = await apiFetch('/students?' + params);
+      renderTable(data.students);
+    } catch(e) {
+      showToast('❌ Failed to load students: ' + e.message, 'error');
+    }
+  }
+
+  function renderTable(students) {
+    const tbody = document.getElementById('tbody');
+    const empty = document.getElementById('empty');
+    if (!students.length) {
+      tbody.innerHTML = ''; empty.style.display = 'block'; return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = students.map(s => {
+      const st = (s.status || '').toLowerCase();
+      const enrolled = s.enrolledDate ? new Date(s.enrolledDate).toLocaleDateString('en-GB') : '—';
+      return `<tr>
+        <td><div class="stu-cell">
+          <div class="av" style="background:${avatarColor(s.name)}">${initials(s.name)}</div>
+          <div>
+            <div class="stu-name">${s.name}</div>
+            <div class="stu-id">${s.studentId} · ${s.email}</div>
+          </div>
+        </div></td>
+        <td style="font-size:13px">${s.course}</td>
+        <td style="font-weight:700;color:var(--gold)">${s.gpa || '—'}</td>
+        <td><div class="grade-chip">${s.grade || '—'}</div></td>
+        <td><span class="badge ${st}">${s.status}</span></td>
+        <td style="color:var(--muted);font-size:12px">${enrolled}</td>
+        <td><div class="act-btns">
+          <button class="btn-sm" onclick="viewStudent('${s._id}')">👁 View</button>
+          <button class="btn-sm" onclick="editStudent('${s._id}','${s.name}','${s.studentId}','${s.email}','${s.age||''}','${s.phone||''}','${s.course}','${s.address||''}','${s.gpa||''}','${s.grade||'N/A'}','${s.status}')">✏️ Edit</button>
+          <button class="btn-sm del" onclick="deleteStudent('${s._id}','${s.name}')">🗑</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── SEARCH / FILTER ──────────────────────────────────────────────────────────
+  function onSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchQ = document.getElementById('searchInput').value.trim();
+      loadStudents();
+    }, 350);
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    loadStudents();
+  }
+
+  // ── ADD MODAL ────────────────────────────────────────────────────────────────
+  function openAdd() {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Add New Student';
+    document.getElementById('saveTxt').textContent = 'Save Student';
+    ['f_name','f_sid','f_email','f_pw','f_age','f_phone','f_addr','f_gpa'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f_course').value = '';
+    document.getElementById('f_grade').value = 'N/A';
+    document.getElementById('f_status').value = 'Active';
+    document.getElementById('f_pw').placeholder = 'Min. 6 chars (required)';
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function editStudent(id, name, sid, email, age, phone, course, addr, gpa, grade, status) {
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Student';
+    document.getElementById('saveTxt').textContent = 'Update Student';
+    document.getElementById('f_name').value  = decodeURIComponent(name.replace(/\+/g,' '));
+    document.getElementById('f_sid').value   = sid;
+    document.getElementById('f_email').value = email;
+    document.getElementById('f_pw').value    = '';
+    document.getElementById('f_pw').placeholder = 'Leave blank to keep current';
+    document.getElementById('f_age').value   = age;
+    document.getElementById('f_phone').value = phone;
+    document.getElementById('f_course').value = course;
+    document.getElementById('f_addr').value  = addr;
+    document.getElementById('f_gpa').value   = gpa;
+    document.getElementById('f_grade').value = grade;
+    document.getElementById('f_status').value = status;
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  async function saveStudent() {
+    const name   = document.getElementById('f_name').value.trim();
+    const sid    = document.getElementById('f_sid').value.trim();
+    const email  = document.getElementById('f_email').value.trim();
+    const pw     = document.getElementById('f_pw').value.trim();
+    const age    = document.getElementById('f_age').value;
+    const phone  = document.getElementById('f_phone').value.trim();
+    const course = document.getElementById('f_course').value;
+    const addr   = document.getElementById('f_addr').value.trim();
+    const gpa    = document.getElementById('f_gpa').value;
+    const grade  = document.getElementById('f_grade').value;
+    const status = document.getElementById('f_status').value;
+
+    if (!name || !sid || !email || !course) {
+      showToast('⚠️ Name, ID, Email, and Course are required.', 'error'); return;
+    }
+    if (!editingId && !pw) {
+      showToast('⚠️ Password is required for new students.', 'error'); return;
+    }
+
+    const body = { name, email, age, phone, address: addr, course, gpa: parseFloat(gpa)||0, grade, status };
+    if (!editingId) { body.studentId = sid; body.password = pw; }
+
+    setSaveLoading(true);
+    try {
+      if (editingId) {
+        await apiFetch('/students/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
+        showToast('✅ Student updated in MongoDB!', 'success');
+      } else {
+        await apiFetch('/students', { method: 'POST', body: JSON.stringify(body) });
+        showToast('✅ Student saved to MongoDB!', 'success');
+      }
+      closeModal('addModal');
+      await Promise.all([loadStats(), loadStudents()]);
+    } catch(err) {
+      showToast('❌ ' + err.message, 'error');
+    } finally {
+      setSaveLoading(false);
+    }
+  }
+
+  async function deleteStudent(id, name) {
+    if (!confirm(`Delete student "${name.replace(/\+/g,' ')}" from MongoDB? This cannot be undone.`)) return;
+    try {
+      await apiFetch('/students/' + id, { method: 'DELETE' });
+      showToast('🗑️ Student removed from MongoDB.', 'error');
+      await Promise.all([loadStats(), loadStudents()]);
+    } catch(err) {
+      showToast('❌ ' + err.message, 'error');
+    }
+  }
+
+  async function viewStudent(id) {
+    try {
+      const s = await apiFetch('/students/' + id);
+      const av = document.getElementById('vAv');
+      av.textContent = initials(s.name);
+      av.style.background = avatarColor(s.name);
+      document.getElementById('vName').textContent = s.name;
+      document.getElementById('vSub').textContent  = s.studentId + ' · ' + s.email;
+      document.getElementById('vBio').textContent  = s.bio || '';
+
+      const enrolled = s.enrolledDate ? new Date(s.enrolledDate).toLocaleDateString('en-GB') : '—';
+      const updated  = s.lastProfileUpdate ? new Date(s.lastProfileUpdate).toLocaleString() : 'Never';
+
+      document.getElementById('vGrid').innerHTML = `
+        <div class="vf"><div class="vl">Age</div><div class="vv">${s.age || '—'}</div></div>
+        <div class="vf"><div class="vl">Course</div><div class="vv">${s.course}</div></div>
+        <div class="vf"><div class="vl">GPA</div><div class="vv" style="color:var(--gold)">${s.gpa}</div></div>
+        <div class="vf"><div class="vl">Grade</div><div class="vv">${s.grade}</div></div>
+        <div class="vf"><div class="vl">Status</div><div class="vv"><span class="badge ${(s.status||'').toLowerCase()}">${s.status}</span></div></div>
+        <div class="vf"><div class="vl">Enrolled</div><div class="vv">${enrolled}</div></div>
+        <div class="vf"><div class="vl">Phone</div><div class="vv">${s.phone || '—'}</div></div>
+        <div class="vf"><div class="vl">Address</div><div class="vv">${s.address || '—'}</div></div>
+        <div class="vf"><div class="vl">LinkedIn</div><div class="vv">${s.socialLinks?.linkedin || '—'}</div></div>
+        <div class="vf"><div class="vl">GitHub</div><div class="vv">${s.socialLinks?.github || '—'}</div></div>
+        <div class="vf" style="grid-column:1/-1"><div class="vl">Last Profile Update</div><div class="vv" style="color:var(--muted);font-size:13px">${updated}</div></div>
+      `;
+      document.getElementById('viewModal').classList.add('open');
+    } catch(err) {
+      showToast('❌ ' + err.message, 'error');
+    }
+  }
+
+  // ── HELPERS ──────────────────────────────────────────────────────────────────
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+  });
+
+  function setSaveLoading(on) {
+    document.getElementById('saveBtn').disabled = on;
+    document.getElementById('saveTxt').style.display = on ? 'none' : 'inline';
+    document.getElementById('saveSpin').style.display = on ? 'block' : 'none';
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type} show`;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  init();
+</script>
+</body>
+</html>
